@@ -285,7 +285,8 @@ Este documento ha sido actualizado para reflejar el estado más reciente del pro
 **Observability** (100%)
 - ✅ Logger: Winston con enriquecimiento de traceId/spanId de OpenTelemetry (100% cobertura de tests)
 - ✅ Metrics: MetricsCollector + MetricsMiddleware + endpoints /metrics (100% cobertura de tests)
-- ✅ Tracing: OpenTelemetry SDK (http/express/prisma) con exportador OTLP, activable con TRACING_ENABLED (100% cobertura de tests)
+- ✅ Tracing: OpenTelemetry SDK (http/express) con exportador OTLP, activable con TRACING_ENABLED (100% cobertura de tests)
+- ✅ Propagación W3C traceparent por RabbitMQ: el publisher inyecta traceparent/tracestate en las cabeceras y el consumer extrae el contexto, crea un span hijo de consumo y correlaciona los logs con la petición HTTP origen
 - ✅ Audit: SecurityAuditService + InMemoryAuditRepository (100% cobertura de tests)
 
 ---
