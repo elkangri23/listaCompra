@@ -42,10 +42,12 @@ export async function initializeTracing(): Promise<boolean> {
       resource,
       traceExporter: exporter,
       instrumentations: [
+        // Nota: la instrumentación de Prisma no está incluida en
+        // @opentelemetry/auto-instrumentations-node 0.51 (requeriría el
+        // paquete aparte @prisma/instrumentation); se activa http y express.
         getNodeAutoInstrumentations({
           '@opentelemetry/instrumentation-http': { enabled: true },
           '@opentelemetry/instrumentation-express': { enabled: true },
-          '@opentelemetry/instrumentation-prisma': { enabled: true },
         }),
       ],
     });

@@ -42,6 +42,17 @@ function monthKey(d: Date): string {
   return d.toISOString().slice(0, 7);
 }
 
+/** Mes hace 2, anclado al día 15: estable sin importar el día del mes
+ * actual (daysAgo(60) puede cruzar de mes según cuándo se ejecute). */
+function monthKeyTwoMonthsAgo(): string {
+  const now = new Date();
+  return new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 2, 15)
+  )
+    .toISOString()
+    .slice(0, 7);
+}
+
 class StubMetricsRepository implements IAdminMetricsRepository {
   counts = { users: 0, verified: 0, lists: 0, products: 0, categorized: 0 };
   regByDayRows: MetricsDayCount[] = [];
@@ -209,7 +220,7 @@ describe('GetAdminMetricsOverview', () => {
     ];
     metrics.regByMonthRows = [
       { month: monthKey(daysAgo(0)), count: 3 },
-      { month: monthKey(daysAgo(60)), count: 1 },
+      { month: monthKeyTwoMonthsAgo(), count: 1 },
     ];
     metrics.listsByDayRows = [{ date: dateKey(daysAgo(0)), count: 1 }];
     metrics.productsByDayRows = [{ date: dateKey(daysAgo(1)), count: 2 }];
@@ -234,7 +245,7 @@ describe('GetAdminMetricsOverview', () => {
     expect(overview.growth.registrationsByMonth[10]?.count).toBe(0);
     expect(
       overview.growth.registrationsByMonth.find(
-        (m) => m.month === monthKey(daysAgo(60))
+        (m) => m.month === monthKeyTwoMonthsAgo()
       )?.count
     ).toBe(1);
     expect(overview.growth.listsByDay).toHaveLength(30);

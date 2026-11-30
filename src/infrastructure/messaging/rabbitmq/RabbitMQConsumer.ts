@@ -5,6 +5,7 @@
  */
 
 import amqp from 'amqplib';
+import { withMessageTraceContext } from './TraceContextPropagation';
 
 // Interface para handlers de mensajes
 export interface MessageHandler<T = any> {
@@ -164,20 +165,29 @@ export class RabbitMQConsumer<T = any> {
 
   private async handleMessage(msg: amqp.ConsumeMessage): Promise<void> {
     try {
-      // Parsear mensaje
-      const content = msg.content.toString();
-      const message: T = JSON.parse(content);
+      // Propagar el contexto de trace del publisher (W3C traceparent)
+      // y crear un span hijo de consumo para todo el procesamiento.
+      const msgHeaders = (msg as { headers?: Record<string, unknown> }).headers;
+      await withMessageTraceContext(
+        msgHeaders,
+        `rabbitmq.consume ${this.options.queueName}`,
+        async () => {
+          // Parsear mensaje
+          const content = msg.content.toString();
+          const message: T = JSON.parse(content);
 
-      console.log(`📨 Mensaje recibido en ${this.options.queueName}:`, message);
+          console.log(`📨 Mensaje recibido en ${this.options.queueName}:`, message);
 
-      // Procesar mensaje con handler
-      await this.handler.handle(message, msg);
+          // Procesar mensaje con handler
+          await this.handler.handle(message, msg);
 
-      // Ack manual si no está en auto-ack
-      if (!this.options.autoAck && this.channel) {
-        this.channel.ack(msg);
-        console.log('✅ Mensaje procesado y confirmado');
-      }
+          // Ack manual si no está en auto-ack
+          if (!this.options.autoAck && this.channel) {
+            this.channel.ack(msg);
+            console.log('✅ Mensaje procesado y confirmado');
+          }
+        }
+      );
 
     } catch (error) {
       console.error('💥 Error procesando mensaje:', error);

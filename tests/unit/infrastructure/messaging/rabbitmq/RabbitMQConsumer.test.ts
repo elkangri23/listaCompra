@@ -11,6 +11,8 @@ jest.mock('amqplib', () => ({
 }));
 
 import amqp from 'amqplib';
+import { context, trace } from '@opentelemetry/api';
+import { AsyncHooksContextManager } from '@opentelemetry/context-async-hooks';
 import { RabbitMQConsumer } from '../../../../../src/infrastructure/messaging/rabbitmq/RabbitMQConsumer';
 import { RabbitMQEventPublisher } from '../../../../../src/infrastructure/messaging/rabbitmq/RabbitMQEventPublisher';
 import { UsuarioRegistrado } from '../../../../../src/domain/events/UsuarioRegistrado';
@@ -339,5 +341,154 @@ describe('RabbitMQEventPublisher', () => {
     connection.isConnected.mockReturnValue(false);
     const result = await publisher.publish(makeEvent());
     expect(result.isFailure).toBe(true);
+  });
+});
+
+describe('Propagación de trace (W3C) por mensajería', () => {
+  let amqpMocks: { conn: any; channel: any };
+  let handler: { handle: jest.Mock };
+
+  const makeEvent = () => new UsuarioRegistrado('user-1', {
+    email: 'trace@example.local',
+    nombre: 'Trace',
+    emailVerificado: false,
+    fechaRegistro: new Date().toISOString()
+  });
+
+  beforeAll(() => {
+    // Sin SDK, el context manager global es no-op; se registra uno real.
+    context.setGlobalContextManager(new AsyncHooksContextManager());
+  });
+
+  afterAll(() => {
+    context.disable();
+  });
+
+  beforeEach(() => {
+    mockConnect.mockReset();
+    amqpMocks = makeAmqp();
+    mockConnect.mockResolvedValue(amqpMocks.conn);
+    handler = { handle: jest.fn().mockResolvedValue(undefined) };
+  });
+
+  const makeConsumer = () =>
+    new RabbitMQConsumer('amqp://localhost:5672', handler as any, {
+      queueName: 'trace.queue'
+    });
+
+  it('publish sin span activo no añade traceparent', async () => {
+    const publishMock = jest.fn().mockResolvedValue({ isSuccess: true, isFailure: false, value: undefined });
+    const publisher = new RabbitMQEventPublisher(
+      {
+        isConnected: () => true,
+        connect: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        assertExchange: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        assertQueue: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        bindQueue: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        publish: publishMock
+      } as any,
+      {
+        exchangeName: 'trace.events',
+        exchangeType: 'topic',
+        routingKeyPrefix: 'trace',
+        retryAttempts: 1,
+        retryDelay: 10,
+        deadLetterExchange: 'trace.dlx',
+        deadLetterQueue: 'trace.dlq'
+      }
+    );
+    await publisher.initialize();
+    await publisher.publish(makeEvent());
+
+    const options = publishMock.mock.calls[0][3];
+    expect(options.headers['traceparent']).toBeUndefined();
+  });
+
+  it('publish con span activo escribe el traceparent correcto', async () => {
+    const publishMock = jest.fn().mockResolvedValue({ isSuccess: true, isFailure: false, value: undefined });
+    const publisher = new RabbitMQEventPublisher(
+      {
+        isConnected: () => true,
+        connect: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        assertExchange: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        assertQueue: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        bindQueue: async () => ({ isSuccess: true, isFailure: false, value: undefined }),
+        publish: publishMock
+      } as any,
+      {
+        exchangeName: 'trace.events',
+        exchangeType: 'topic',
+        routingKeyPrefix: 'trace',
+        retryAttempts: 1,
+        retryDelay: 10,
+        deadLetterExchange: 'trace.dlx',
+        deadLetterQueue: 'trace.dlq'
+      }
+    );
+    await publisher.initialize();
+
+    const remoteSpan = trace.wrapSpanContext({
+      traceId: 'cccccccccccccccccccccccccccccccc',
+      spanId: 'dddddddddddddddd',
+      traceFlags: 1
+    } as never);
+    await context.with(trace.setSpan(context.active(), remoteSpan), async () => {
+      await publisher.publish(makeEvent());
+    });
+
+    const options = publishMock.mock.calls[0][3];
+    expect(options.headers['traceparent']).toBe(
+      '00-cccccccccccccccccccccccccccccccc-dddddddddddddddd-01'
+    );
+    expect(options.headers['aggregateType']).toBe('Usuario');
+  });
+
+  it('el consumer extrae el traceparent y el handler ve el mismo traceId', async () => {
+    const consumer = makeConsumer();
+    await consumer.connect();
+    await consumer.startConsuming();
+
+    const consumeCallback = amqpMocks.channel.consume.mock.calls[0][1];
+    const msg = makeMsg({ foo: 'bar' });
+    msg.headers = {
+      traceparent: '00-cccccccccccccccccccccccccccccccc-dddddddddddddddd-01'
+    };
+
+    let seenTraceId: string | undefined;
+    let seenSpanId: string | undefined;
+    handler.handle.mockImplementation(async () => {
+      const span = trace.getSpan(context.active());
+      seenTraceId = span?.spanContext().traceId;
+      seenSpanId = span?.spanContext().spanId;
+    });
+
+    await consumeCallback(msg);
+
+    expect(handler.handle).toHaveBeenCalled();
+    expect(seenTraceId).toBe('cccccccccccccccccccccccccccccccc');
+    // Con SDK real el spanId sería un span hijo nuevo; con la API no-op
+    // el span hereda el spanContext remoto (mismo spanId). En ambos casos
+    // el traceId queda correlacionado, que es lo relevante aquí.
+    expect(seenSpanId).toBeDefined();
+    expect(amqpMocks.channel.ack).toHaveBeenCalledWith(msg);
+  });
+
+  it('el consumer sin traceparent mantiene el comportamiento previo', async () => {
+    const consumer = makeConsumer();
+    await consumer.connect();
+    await consumer.startConsuming();
+
+    const consumeCallback = amqpMocks.channel.consume.mock.calls[0][1];
+    const msg = makeMsg({ foo: 'bar' });
+
+    let spanPresent = true;
+    handler.handle.mockImplementation(async () => {
+      spanPresent = trace.getSpan(context.active()) !== undefined;
+    });
+
+    await consumeCallback(msg);
+
+    expect(handler.handle).toHaveBeenCalled();
+    expect(spanPresent).toBe(false);
   });
 });

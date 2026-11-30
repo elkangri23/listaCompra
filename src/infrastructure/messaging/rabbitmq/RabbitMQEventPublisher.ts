@@ -8,6 +8,7 @@ import type { DomainEvent } from '@domain/events/DomainEvent';
 import type { Result } from '@shared/result';
 import { success, failure } from '@shared/result';
 import type { RabbitMQConnection } from './RabbitMQConnection';
+import { injectTraceHeaders } from './TraceContextPropagation';
 
 /**
  * Configuración del publisher
@@ -315,12 +316,12 @@ export class RabbitMQEventPublisher implements IEventPublisher {
         messageId: event.eventId,
         timestamp: event.occurredOn.getTime(),
         type: event.eventType,
-        headers: {
+        headers: injectTraceHeaders({
           aggregateId: event.aggregateId,
           aggregateType: event.aggregateType,
           eventVersion: event.eventVersion,
           attempt,
-        },
+        }),
       };
 
       const publishResult = await this.connection.publish(
