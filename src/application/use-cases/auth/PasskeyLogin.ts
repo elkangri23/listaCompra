@@ -168,6 +168,7 @@ export class PasskeyLoginVerify {
       userId: usuario.id,
       email: usuario.email.value,
       role: usuario.rol,
+      tokenVersion: usuario.tokenVersion,
     };
     const tokensResult = await this.tokenService.generateTokenPair(tokenPayload);
     if (tokensResult.isFailure) {

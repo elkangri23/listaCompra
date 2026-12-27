@@ -65,6 +65,9 @@ describe('RequestAccountDeletion', () => {
     expect(result.isSuccess).toBe(true);
     expect(usuario.activo).toBe(false);
     expect(usuario.eliminacionSolicitadaEn).toBeInstanceOf(Date);
+    // Fase 1: la baja de la cuenta también invalida las sesiones (cinturón)
+    expect(usuario.tokenVersion).toBe(1);
+    expect(usuarioRepository.update.mock.calls[0]?.[0].tokenVersion).toBe(1);
     if (result.isSuccess) {
       expect(result.value.eliminacionSolicitadaEn).toBe(
         usuario.eliminacionSolicitadaEn?.toISOString()
@@ -91,6 +94,7 @@ describe('RequestAccountDeletion', () => {
       expect(result.error).toBeInstanceOf(UnauthorizedError);
     }
     expect(usuario.activo).toBe(true);
+    expect(usuario.tokenVersion).toBe(0);
     expect(usuarioRepository.update).not.toHaveBeenCalled();
   });
 

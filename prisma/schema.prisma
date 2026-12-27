@@ -21,6 +21,9 @@ model Usuario {
   rol                RolUsuario  @default(USUARIO)
   activo             Boolean     @default(true)
   emailVerificado    Boolean     @default(false)
+  // Versión de sesiones (Fase 1): se incrementa al invalidar sesiones
+  // (logout, cambio/reseteo de contraseña) y viaja como claim de los JWT.
+  tokenVersion       Int         @default(0)
   terminosAceptadosEn DateTime?
   eliminacionSolicitadaEn DateTime?
   fechaCreacion      DateTime    @default(now())

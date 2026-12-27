@@ -236,6 +236,7 @@ export class MfaLogin {
       userId: usuario.id,
       email: usuario.email.value,
       role: usuario.rol,
+      tokenVersion: usuario.tokenVersion,
     };
 
     const tokensResult = await this.tokenService.generateTokenPair(tokenPayload);

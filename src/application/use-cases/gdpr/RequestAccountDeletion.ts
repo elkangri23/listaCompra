@@ -68,6 +68,9 @@ export class RequestAccountDeletion {
       return failure(new ValidationError(solicitudResult.error.message, 'usuarioId', dto.usuarioId));
     }
 
+    // Cinturón: además de activo=false, invalida las sesiones existentes
+    usuario.invalidarSesiones();
+
     const updateResult = await this.usuarioRepository.update(usuario);
     if (updateResult.isFailure) {
       return failure(new ValidationError(updateResult.error.message, 'usuarioId', dto.usuarioId));

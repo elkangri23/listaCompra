@@ -15,6 +15,7 @@ interface PersistenceUsuario {
   rol: string;
   activo: boolean;
   emailVerificado?: boolean;
+  tokenVersion?: number;
   terminosAceptadosEn?: Date | null;
   eliminacionSolicitadaEn?: Date | null;
   totpSecret?: string | null;
@@ -42,6 +43,7 @@ export class UsuarioMapper {
       rol: raw.rol as any, // Convertir el enum
       activo: raw.activo,
       emailVerificado: raw.emailVerificado,
+      tokenVersion: raw.tokenVersion ?? 0,
       terminosAceptadosEn: raw.terminosAceptadosEn ?? null,
       eliminacionSolicitadaEn: raw.eliminacionSolicitadaEn ?? null,
       totpSecret: raw.totpSecret ?? null,
@@ -75,6 +77,7 @@ export class UsuarioMapper {
       rol: usuario.rol,
       activo: usuario.activo,
       emailVerificado: usuario.emailVerificado,
+      tokenVersion: usuario.tokenVersion,
       terminosAceptadosEn: usuario.terminosAceptadosEn ?? null,
       eliminacionSolicitadaEn: usuario.eliminacionSolicitadaEn ?? null,
       totpSecret: usuario.totpSecret,

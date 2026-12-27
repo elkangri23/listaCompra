@@ -170,6 +170,66 @@ describe('Usuario Entity', () => {
     });
   });
 
+  describe('tokenVersion e invalidarSesiones', () => {
+    it('debería nacer con tokenVersion 0 por defecto', () => {
+      const result = Usuario.create({
+        email: validEmail,
+        password: validPasswordHash,
+        nombre: validNombre
+      });
+
+      expect(result.isSuccess).toBe(true);
+      if (result.isSuccess) {
+        expect(result.value.tokenVersion).toBe(0);
+      }
+    });
+
+    it('debería reconstruir tokenVersion desde persistencia', () => {
+      const now = new Date();
+      const usuario = Usuario.reconstruct({
+        id: 'test-id-123',
+        email: validEmail,
+        password: validPasswordHash,
+        nombre: validNombre,
+        tokenVersion: 4,
+        fechaCreacion: now,
+        fechaActualizacion: now
+      });
+
+      expect(usuario.tokenVersion).toBe(4);
+    });
+
+    it('debería incrementar tokenVersion y actualizar fechaActualizacion al invalidar sesiones', () => {
+      const fechaVieja = new Date('2020-01-01T00:00:00.000Z');
+      const usuario = Usuario.reconstruct({
+        id: 'test-id-123',
+        email: validEmail,
+        password: validPasswordHash,
+        nombre: validNombre,
+        tokenVersion: 2,
+        fechaCreacion: fechaVieja,
+        fechaActualizacion: fechaVieja
+      });
+
+      usuario.invalidarSesiones();
+
+      expect(usuario.tokenVersion).toBe(3);
+      expect(usuario.fechaActualizacion.getTime()).toBeGreaterThan(fechaVieja.getTime());
+    });
+
+    it('debería incluir tokenVersion en toPersistence', () => {
+      const usuario = Usuario.reconstruct({
+        id: 'test-id-123',
+        email: validEmail,
+        password: validPasswordHash,
+        nombre: validNombre
+      });
+      usuario.invalidarSesiones();
+
+      expect(usuario.toPersistence()['tokenVersion']).toBe(1);
+    });
+  });
+
   describe('business methods', () => {
     let usuario: Usuario;
 
@@ -365,6 +425,7 @@ describe('Usuario Entity', () => {
         rol: RolUsuario.ADMIN,
         activo: true,
         emailVerificado: false,
+        tokenVersion: 0,
         fechaCreacion: usuario.fechaCreacion,
         fechaActualizacion: usuario.fechaActualizacion,
         terminosAceptadosEn: null,

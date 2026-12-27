@@ -1,0 +1,216 @@
+[33m5960227[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m docs: propagación de trace por RabbitMQ en estado del proyecto
+[33mf955675[m feat(observability): propagación W3C traceparent por RabbitMQ (publisher inyecta, consumer extrae y crea span hijo); elimina stub de tipos @opentelemetry/api que enmascaraba la API real; añade @opentelemetry/core como dependencia explícita; test GetAdminMetricsOverview anclado al mes-2 (date-flaky)
+[33m098bafb[m merge: integra origin/main (fase 7 métricas admin) con deuda técnica y tests codex
+[33m45ce5a3[m fix(merge): Lista.test.ts roto por la rama codex restaurado a la versión válida; AIController.getUsageInfo test adaptado a GetAIUsage; LocalBackupFileStore path traversal multiplataforma (Windows sep)
+[33m1cbda9f[m merge: fix/deuda-tecnica-quickwins -> main (coverage >80%: AIController, DTOs CU-30/CU-33, DomainEventFactory; observabilidad 100% líneas)
+[33m0b32893[m merge: fix/tests-en-verde -> main (NodemailerService sin RESEND_API_KEY no rompe; setup con fallback .env.example)
+[33m5c65ab9[m merge: codex/fix-issues-flagged-in-codex-review -> main (tests compartidos/result, mock createDate en Lista)
+[33m82eea0f[m test(observability): deuda técnica de observabilidad — Tracing/Logger/MetricsMiddleware/SecurityAuditService al 100% de líneas (44 tests); elimina rama userAgent muerta en createAuditEventData; docs de observabilidad actualizadas
+[33m9fd3690[m test(coverage): deuda técnica Fase 19 — coverage 79.85% -> 80.15% (AIController, DTOs CU-30/CU-33, DomainEventFactory) y docs de config IA en .env
+[33m0c77800[m feat(admin): métricas reales del panel de administración (fase 7, GET /admin/metrics/overview)
+[33ma5a1d70[m fix(admin): presupuestos separados de lectura y escritura en el limitador admin
+[33m3144718[m feat(admin): copias de seguridad reales de la base de datos (fase 6, panel admin)
+[33mf896aa9[m feat(admin): registro de intentos de login y pestaña Seguridad real (fase 5, panel admin)
+[33m868e027[m docs(postman): GET /admin/audit-logs (fase 4, panel admin)
+[33mdf4a9a2[m feat(admin): GET /admin/audit-logs con vista global de auditoría (fase 4)
+[33mc42e2f1[m fix(ai): delegado Prisma es aIUsageEvent, no aiUsageEvent (fase 3)
+[33maf4df48[m feat(admin): seguimiento real de uso de IA y salud honesta (fase 3 panel admin)
+[33m7936233[m fix(tests): añadir countByCreator a los mocks de IProductoRepository
+[33m2b8d3c5[m feat(admin): listado de usuarios y activar/desactivar (fase 2 panel admin)
+[33m2fc8da5[m feat(admin): chequeo de rol real en rutas /admin (fase 1 panel admin)
+[33md822b7e[m fix(tests): añadir updateOrden a los mocks de IProductoRepository
+[33m657df3b[m feat(products): reordenar productos de una lista (PATCH .../products/reorder)
+[33m31fc137[m fix(ai): repositorios de historial opcionales en GetCategorySuggestionsUseCase
+[33me51a885[m feat(ai): sugerencias de categorías personalizadas por historial del usuario
+[33m89179d0[m fix(deuda): schema Prisma legacy divergente eliminado + npm start funcional
+[33m863ecf1[m fix(dashboard): métricas reales y sin falsas alertas
+[33md494fd7[m docs(readme): sección Postman con la colección y el entorno
+[33mad1db30[m fix(ai): especificar el formato JSON exacto en el prompt de categorias
+[33me7cbc72[m feat(ai): FreeLLMAPI local por defecto (URL y modelos verificados)
+[33m312a7a2[m feat(ai): GET /ai/usage responde 503 sin seguimiento real (esconder datos inventados)
+[33m2d0ba3a[m merge: feature/postman-mfa-13a -> main (Postman 114 requests)
+[33m19d74a6[m docs(postman): 82 -> 114 requests (MFA/passkeys, auth 13A, colaboradores, auditoría, dashboard)
+[33m1d44574[m chore(lint): relajar reglas que nunca se cumplieron y dejar el lint en verde
+[33m5606f29[m merge: feature/coverage-round4 -> main (coverage 78.95%)
+[33m7dbd0b3[m test(coverage): round 4 — log-redactor, rabbitmq.config, metricsRoutes, InvitationController, InMemoryInvitacionRepository (41 tests)
+[33m522caba[m test(coverage): round 3 — controllers IA/dashboard/ocasiones, rutas de cache, Password, JWTTokenService, roleMiddleware (85 tests)
+[33ma3eff7f[m test(coverage): GetListById/DeleteProduct/CreateStore + SecurityAuditService + audit history + RabbitMQEventPublisher (42 tests)
+[33mc27a017[m feat(products): PATCH permite categoriaId null para quitar la categoría
+[33m58270d4[m feat(email): logo ListaCompra en la cabecera de los correos (item 11)
+[33m70cad02[m merge: feature/coverage-invitations -> main (23 tests CU-15..CU-18)
+[33m4f5d126[m test(coverage): casos de uso de invitaciones CU-15..CU-18 (23 tests)
+[33m8dfc69a[m merge: fix narrowing tests MFA
+[33mb8c6ca3[m test(mfa): integración de repos MFA contra PostgreSQL real (7 tests)
+[33m8908e6f[m feat(auth): restablecer contraseña por código (item 9c)
+[33mc8ec838[m fix(tests): verificar el segundo usuario en invitation-endpoints (item 3)
+[33m4f2d304[m fix(auth): repo de códigos en memoria para tests (item 3)
+[33m0c581b6[m feat(auth): verificación de email por código (item 3)
+[33mcebaa86[m fix(persistence): persistir terminosAceptadosEn y eliminacionSolicitadaEn en PrismaUsuarioRepository
+[33me121df5[m feat(gdpr): exportar datos y eliminar cuenta con 30 días de gracia (item 15)
+[33mc1a5fac[m feat(auth): verificar captcha Turnstile en el registro (item 14)
+[33m0508af0[m fix(tests): aceptoTerminos en el usuario de auth-diagnostics (item 1)
+[33m3dea964[m feat(auth): exigir aceptación de los Términos de Servicio al registrarse (item 1)
+[33mb699646[m fix(ci): TEST_DATABASE_URL en CI apunta al puerto 5432
+[33maadf89a[m feat(email): plantillas HTML compatibles con clientes de correo (item 12)
+[33m06e2035[m feat(mfa): fase 2 — tests passkeys backend (24 nuevos, 24/24)
+[33m3588acf[m wip(mfa): fase 2 — passkeys backend en progreso (checkpoint en rama)
+[33mcc3c4fd[m test(coverage): CacheIntegrityService, AuditController, productos/stores y repos in-memory (80 tests)
+[33mf567e46[m fix(audit): el consumidor de auditoria escuchaba solo eventos de lista
+[33mdac1788[m feat(auth): implementar POST /auth/refresh (caso de uso RefreshTokens)
+[33m513261b[m fix(tests): usar os.tmpdir() en los tests de persistencia .env (Opción B)
+[33m79f113e[m feat(13A): sincronizar backend con frontend — invitaciones, colaboradores y perfil
+[33m04a1603[m feat(AI): persistir cambios del panel admin en .env (Opción B, CU-31)
+[33med442f7[m test(blueprints): actualizar tests al contrato nuevo
+[33md20ae29[m feat(mfa): fase 1 — TOTP completo en backend (CU-MFA)
+[33m4c4d104[m fix(blueprints): contrato con el frontend y 500 al crear plantilla
+[33m49037cb[m docs: actualizar docs/architecture.md con multi-proveedor LLM (ruta Docs/)
+[33m0d19966[m docs: sincronizar documentación con multi-proveedor LLM, CU-30, seguridad y coverage
+[33mc1d7bbd[m fix(lint): prefijo plugin: en extends y tsconfig.eslint.json para lint con tipos
+[33ma0f88c0[m CI/CD: despliegue automático a VPS con gate estricto de tests (opción A)
+[33m53089eb[m test(coverage): RabbitMQConsumer+EventPublisher, RedisCacheService y WorkerService (55 tests)
+[33m6089fe1[m Fix CORS: permitir requests sin Origin (healthcheck, nginx, server-to-server)
+[33m5c6d3ed[m Fix Prisma binaryTargets para Alpine/OpenSSL 3 en Docker
+[33m7deee32[m Fix tests: NodemailerService no debe romper sin RESEND_API_KEY; setup de tests con fallback a .env.example (#13)
+[33maf01b34[m Fix prod Dockerfile: permisos node + openssl para Prisma
+[33mdcdbd5d[m Fix tests: NodemailerService no debe romper sin RESEND_API_KEY; setup de tests con fallback a .env.example
+[33m386e6a8[m Fix prod Dockerfile: permisos node + openssl para Prisma
+[33m65b4539[m test(coverage): StoreController, UpdateStore/GetStores y RabbitMQConnection (50 tests)
+[33mcbc1c6d[m test(coverage): tests de PrismaBlueprint/Permiso/InvitacionRepository (94 tests)
+[33m995039a[m Prod VPS: CORS de producción (listacompra.laurafernandezenfermeria.com) + Dockerfile
+[33mee6123d[m test(coverage): tests de repos Prisma (Lista/Producto/Categoria/Tienda) y docs de testing
+[33ma9252f6[m feat(AI): soporte multi-proveedor LLM con FreeLLMAPI por defecto
+[33m933c320[m security: eliminar secretos expuestos fuera de .env
+[33mf8cd726[m test(coverage): MetricsMiddleware y blueprintPrivacyMiddleware; elimina outbox simulado muerto
+[33m3dd2318[m test(coverage): errorMiddleware y rateLimitMiddleware (comportamiento real)
+[33mfc37816[m test(coverage): RecommendationsController, AdminController y AdvancedRateLimitService
+[33m6bb1613[m test(coverage): CachedAIService (proxy IA + cache Redis)
+[33m227f8f9[m test(coverage): controllers de categorias, integridad de cache y blueprints
+[33m0084627[m test(coverage): GetProductRecommendations, BulkCategorizeProducts y NodemailerService
+[33mf4a9608[m test(coverage): UpdateCategory, DeleteList y DTOs de IA (CU-29/CU-33)
+[33m3ee68d0[m test(coverage): mappers de persistencia (Usuario/Lista/Producto/Categoria/Tienda)
+[33med28b5e[m test(coverage): repositorios in-memory (Usuario/Lista/Producto/Categoria/Tienda/Permiso)
+[33m6cdf829[m test(coverage): eventos de dominio, clases de error e InMemoryOutboxService
+[33mc5a54d1[m test(coverage): InputSanitizationService, OutboxWorker y NotificationConsumer
+[33mbbbaa5e[m feat(CU-27): middleware de proteccion CSRF + fix flake tracingMiddleware
+[33m9cb9fcd[m feat(CU-30): endpoint de analisis de habitos de compra con IA
+[33m078af16[m fix(audit-routes): reparar suite rota de origen con harness real + docs de estado
+[33m53244f3[m fix(ai): migrar de modelos legacy (muertos) a sonar - verificado contra API real
+[33m3bcf5d7[m feat(notifications): implementar getListCollaborators real (placeholder [] eliminado)
+[33m37eb151[m feat(audit): auditoria real de impersonaciones (CU-24) en audit_entries
+[33m26d7080[m feat(outbox): implementar PrismaOutboxService real contra tabla outbox_events
+[33m109ea86[m feat(CU-31): administración de proveedor LLM en runtime
+[33m4494843[m fix: montar 5 routers huerfanos, corregir hang de /api/v1 y reparar suites de tests
+[33m55297ef[m fix: permitir a usuarios invitados ver productos de listas compartidas
+[33m3376264[m Merge branch 'main' of https://github.com/elkangri23/listaCompra
+[33mdd6c8ea[m fix: eliminar RESEND_SUMMARY.md que contenía API key expuesta
+[33mbddedf2[m feat: migración de Nodemailer a Resend para servicio de emails
+[33m2fc5813[m feat: migración de Nodemailer a Resend para servicio de emails
+[33m3357abb[m feat(worker): actualizar opciones de consumidor para queues de notificaciones y auditoría
+[33me3a0956[m feat(audit): integrate audit functionality across various components
+[33m159c8c1[m feat(audit): Implementar CU-20 Historial de Cambios
+[33m5e2719f[m docs: Sincronizar estado de CU-31 y endpoints
+[33mbfe44cf[m docs: Actualizar y centralizar la documentación del proyecto
+[33m69a24b0[m Merge pull request #12 from elkangri23/codex/add-analysis-dashboard-for-insights
+[33m595dd17[m Merge branch 'main' into codex/add-analysis-dashboard-for-insights
+[33m5973708[m Añadir pruebas para el dashboard colaborativo y compilación
+[33m4092b5d[m Merge branch 'main' of https://github.com/elkangri23/listaCompra
+[33mcea9c16[m inclusión de markdown de gemini
+[33mef87313[m Merge pull request #10 from elkangri23/codex/implementar-trazado-distribuido
+[33mdeb42af[m Merge pull request #9 from elkangri23/codex/add-advanced-search-and-filtering
+[33mc26c130[m Merge branch 'main' into codex/add-advanced-search-and-filtering
+[33m062a757[m Merge pull request #11 from elkangri23/codex/identify-remaining-project-issues
+[33m08639ad[m Fix collaborator permission checks and validation feedback
+[33mdebbc33[m Add tests for tracing instrumentation
+[33me732b48[m fix: align prisma lista repository with schema
+[33m649fb2a[m Merge pull request #8 from elkangri23/codex/update-project-documentation-files-tepldv
+[33m4de595b[m Merge branch 'main' into codex/update-project-documentation-files-tepldv
+[33m1802c56[m docs: marcar CU-21 como completado
+[33mfabf4aa[m Merge branch 'codex/add-and-run-missing-tests-for-system-h2aose' into codex/fix-issues-flagged-in-codex-review
+[33mac71118[m Merge pull request #7 from elkangri23/codex/update-project-documentation-files
+[33m8b404af[m docs: actualizar estado del proyecto y colecciones
+[33mea2085a[m Merge pull request #6 from elkangri23/codex/fix-high-priority-bug-in-lista-tests
+[33m01af710[m test: mock createDate before Lista import
+[33mecf5a0e[m test: mock createDate before importing Lista
+[33m3946ac7[m Merge pull request #4 from elkangri23/codex/summarize-pending-tasks-in-markdown-s7y4l2
+[33m30ee264[m Limpia conexiones SSE en tests y evita Redis en entorno de pruebas
+[33m237711f[m Merge pull request #3 from elkangri23/codex/add-and-run-missing-tests-for-system-h2aose
+[33me5067fe[m test: determinist lista timestamp assertions
+[33m8180105[m Merge pull request #2 from elkangri23/codex/summarize-pending-tasks-in-markdown
+[33mdb76b0b[m docs: add advanced contributor and deployment guides
+[33m4d0c54b[m Merge pull request #1 from elkangri23/codex/add-and-run-missing-tests-for-system
+[33mae981f3[m test: add shared utility and result coverage
+[33mf2470ca[m chore: ajustes e2e IA
+[33me205145[m docs: guía de endpoints REST para frontend Next.js (completa y actualizada)
+[33m4ae10df[m Add advanced rate limiter coverage and Redis store factory
+[33m0fdc784[m Add security middleware coverage and sanitation fixes
+[33m5cd5955[m docs: Actualizar estado del proyecto y avances recientes
+[33m837eadf[m feat:  Implementar Security Production-Ready (CU-27) - 95% completado
+[33m5c1ad0f[m feat: Complete notification system + critical test fixes + professional docs
+[33m897b6d3[m readme.md mejora
+[33mffcb43a[m docs(postman): add CU-29 bulk categorization endpoint to collection
+[33m5271769[m feat(ai): CU-29 bulk categorization - endpoint functional, container integrated, docs updated
+[33m581f4e1[m docs: actualizar badges en README - Tests 416/416 (100%), links actualizados
+[33m564f215[m docs: consolidación documentación - eliminar 9 archivos obsoletos, crear DOCS_INDEX.md
+[33mcaf5dbd[m docs: crear MILESTONE_TESTING_100.md - documentación completa del logro
+[33m586bfff[m docs: actualizar ESTADO_PROYECTO - 100% tests unitarios completados (416/416)
+[33m3723ea2[m fix: corregir CreateOccasionList.test.ts - 17/17 tests pasando
+[33ma2bfb14[m docs: actualizar RECORDATORIO con Fase 14 completada
+[33md2429c2[m docs: actualizar ESTADO_PROYECTO.md con Fase 14 completada
+[33mb152e25[m wip(tests): progreso parcial en CreateOccasionList.test.ts
+[33me34a0bc[m fix(tests): corregir Lista.test.ts - timing issue en fechaActualizacion
+[33me64fbb9[m wip(tests): añadir getProductRecommendations a CreateOccasionList.test.ts mock
+[33mb035aa4[m fix(tests): corregir GetCategorySuggestions.test.ts - mock IAIService incompleto
+[33m8f28eac[m fix(tests): corregir Usuario.test.ts - timing issue en fechaActualizacion
+[33m71563ce[m fix(tests): corregir GetCategoriesByStore.test.ts - mocks y parámetros
+[33m1ee98fd[m fix(tests): corregir DeleteCategory.test.ts - añadir mocks defaults
+[33ma39855e[m fix(tests): corregir RegisterUser.test.ts - actualizar mocks existsByEmail
+[33m7196452[m fix(tests): Corregir Password, AuthController y CreateList tests
+[33mfd58b49[m docs: Actualizar documentación completa del proyecto
+[33ma6ef080[m feat(postman): Actualizar colección v1.2.0 con endpoints CU-33
+[33mb5d7be2[m docs(cu-33): Actualizar documentación completa para Recomendaciones Contextuales
+[33mdaa3ac5[m feat(cu-33): Implementar use case, controller y rutas de recomendaciones
+[33m225fa4c[m feat(ia):  CU-33 Parte 1 - DTOs y Servicios IA para Recomendaciones
+[33m1b16171[m feat(postman):  Añade endpoints CU-32 a colección Postman
+[33me9ae41d[m docs:  Actualiza documentación y añade documentos legales
+[33m2ef24e9[m feat(ia):  Implementa CU-32 - Listas Inteligentes por Ocasión
+[33m8066632[m feat: Añadir tests adicionales y diagramas arquitectura
+[33m76f6079[m feat: Testing Consolidation Phase Complete - 84 New Tests Added
+[33m716a45b[m  Iteración completa: Arquitectura, Tests E2E, Documentación API
+[33m763ced0[m test: Refactor pruebas de ImpersonateUser y CreateBlueprint para mejorar la legibilidad y la estructura
+[33mbb2e1e3[m  Fase 13 COMPLETADA: Documentación y Testing Final
+[33m0cf9254[m feat: Implementar sistema de seguridad empresarial completo
+[33m708110c[m  SECURITY: Resolve 5 critical vulnerabilities
+[33m372d0e5[m  SECURITY AUDIT: Nueva revisión post-Fases 9-11 - 9 vulnerabilidades identificadas, score bajó a 7.2/10. Requiere correcciones críticas en IA API keys, roles admin y sanitización blueprints
+[33m147b389[m  NOTE: Añadir nota sobre endpoints pendientes en colección Postman - IA, Blueprints y Admin implementados pero no incluidos en postman_collection.json
+[33ma943be7[m  UPDATE: Actualizar documentación MD - Fases 9 y 10 marcadas como completadas en AGENTS.md, añadidos endpoints IA y Blueprints en API_Testing_Guide.md
+[33mb66584b[m  FIX: Corregir estado de fases en README.md - Fase 9 (IA) y Fase 10 (Blueprints) ya completadas, progreso actualizado a 85%
+[33mdee10f6[m  FASE 11 COMPLETADA: Funcionalidades de Administrador - Implementación completa con rate limiting avanzado, sistema de impersonación y auditoría funcional
+[33mc90994c[m feat: Implementar Fase 11 - Funcionalidades de Administrador
+[33m80a2053[m feat: implement Phase 10 Blueprints/Templates system - complete CRUD, use cases, and infrastructure
+[33m3579dee[m docs:  Actualizar documentación con endpoints del dashboard
+[33mdea982a[m feat:  Completar dashboard de monitoreo unificado - Objetivo 8/8
+[33mf4c7e51[m feat:  Optimización de Performance Completa + Documentación Actualizada
+[33mac659dc[m  DOCS: Auditoría de seguridad actualizada - Score 8.5/10 alcanzado
+[33mfe8184d[m  SEGURIDAD: Implementación completa vulnerabilidades medias (5/5)
+[33mefcdd40[m  SECURITY: Corrección de vulnerabilidades críticas
+[33me1b5e07[m actualización del readme.md
+[33m27c09b6[m fix: corregir referencias de archivos en README.md
+[33m150c3e6[m Add AI Phase 9 & Extra Phase - Complete Documentation Update
+[33maba1ac6[m Fix RabbitMQ Consumers and WorkerService Integration
+[33m63fb733[m docs: Actualizar README con progreso Fase 8 completada
+[33m80b0396[m feat: Implementar Fase 8 - Sistema de notificaciones por email
+[33m41a2210[m  Fase 7 COMPLETADA: Sistema de invitaciones 100% funcional
+[33m1e0f4ef[m feat: completar Fase 7 - integración servidor HTTP con rutas de invitaciones
+[33m2a51830[m fix: corregir tipos AuthenticatedRequest para consistencia con TokenPayload
+[33mb19effd[m feat: Completar Fase 6 - Patrón Outbox/SAGA y Sistema de Invitaciones
+[33m82fd864[m  COMPLETADO: Sistema de invitaciones y permisos con testing 100% funcional
+[33md8221ad[m  DOCS: Actualizar README - Eliminar referencias a SAGA
+[33meb4eb49[m  Fase 6 COMPLETADA: Patrón Outbox y RabbitMQ
+[33m3deb70a[m  FASE 5 COMPLETADA: Gestión de Categorías y Tiendas
+[33mce01fab[m feat(Phase-4): Complete Product Management implementation with comprehensive testing
+[33m9cc1903[m feat: Implementar Fase 3 - Gestión de Listas completa
+[33mc8460e9[m feat: Implementar RabbitMQEventPublisher real y eliminar MockEventPublisher
+[33m86c019f[m usando MockEventPublisher en vez de RabbitMQ porque me da problemas en el equipo.
+[33md441d22[m FASE 2 completada exitosamente la Fase 2: Autenticación y Gestión de Usuarios del roadmap. Aquí está el resumen de lo implementado:
+[33m23a1a76[m Fase 1 Completada: Setup y Arquitectura Base Implementada toda la Fase 1 del roadmap de la Lista de Compra Colaborativa. Aquí está el resumen de lo que se ha creado:
+[33m33f4170[m añadido readme.md al proyecto

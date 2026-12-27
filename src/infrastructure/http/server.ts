@@ -47,6 +47,7 @@ import type { IBlueprintRepository } from '../../application/ports/repositories/
 import type { IListaRepository } from '../../application/ports/repositories/IListaRepository';
 import type { IProductoRepository } from '../../application/ports/repositories/IProductoRepository';
 import type { ITokenService } from '../../application/ports/auth/ITokenService';
+import type { IUsuarioRepository } from '../../application/ports/repositories/IUsuarioRepository';
 
 export interface ServerDependencies {
   authController: AuthController;
@@ -69,6 +70,7 @@ export interface ServerDependencies {
   listaRepository: IListaRepository;
   productoRepository: IProductoRepository;
   tokenService: ITokenService;
+  usuarioRepository: IUsuarioRepository;
   storeController: StoreController;
   occasionListController: OccasionListController;
   cacheIntegrityController: CacheIntegrityController;
@@ -235,7 +237,8 @@ export async function createServer(dependencies: ServerDependencies): Promise<Ap
     blueprintRepository: dependencies.blueprintRepository,
     listaRepository: dependencies.listaRepository,
     productoRepository: dependencies.productoRepository,
-    tokenService: dependencies.tokenService
+    tokenService: dependencies.tokenService,
+    usuarioRepository: dependencies.usuarioRepository
   }));
 
   // Rutas de tiendas (autenticación requerida)

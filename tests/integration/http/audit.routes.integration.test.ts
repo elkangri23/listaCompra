@@ -46,6 +46,7 @@ describe('Audit Routes Integration Test', () => {
       listaRepository: container.listaRepository,
       productoRepository: container.productoRepository,
       tokenService: container.tokenService,
+      usuarioRepository: container.usuarioRepository,
       storeController: container.storeController,
       occasionListController: container.occasionListController,
       cacheIntegrityController: container.cacheIntegrityController,

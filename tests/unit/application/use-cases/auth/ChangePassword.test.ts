@@ -65,6 +65,9 @@ describe('ChangePassword', () => {
     expect(passwordHasher.verify).toHaveBeenCalledWith(expect.anything(), 'hashed-password-actual');
     expect(passwordHasher.hash).toHaveBeenCalledTimes(1);
     expect(usuarioRepository.update).toHaveBeenCalledTimes(1);
+    // Fase 1: cambiar la contraseña revoca todas las sesiones incrementando tokenVersion
+    expect(usuario.tokenVersion).toBe(1);
+    expect(usuarioRepository.update.mock.calls[0]?.[0].tokenVersion).toBe(1);
   });
 
   it('debería fallar si la contraseña actual no es correcta', async () => {
@@ -81,6 +84,7 @@ describe('ChangePassword', () => {
     expect(result.isFailure).toBe(true);
     expect(passwordHasher.hash).not.toHaveBeenCalled();
     expect(usuarioRepository.update).not.toHaveBeenCalled();
+    expect(usuario.tokenVersion).toBe(0);
   });
 
   it('debería fallar si la nueva contraseña es igual a la actual', async () => {

@@ -24,6 +24,8 @@ export interface UsuarioProps {
   rol?: RolUsuario;
   activo?: boolean;
   emailVerificado?: boolean;
+  // Versión de sesiones: se incrementa al invalidar todas las sesiones
+  tokenVersion?: number;
   terminosAceptadosEn?: Date | null;
   eliminacionSolicitadaEn?: Date | null;
   // MFA (TOTP) — opcional en create (defaults); reconstruct los recibe del mapper
@@ -44,6 +46,7 @@ export class Usuario {
     private _rol: RolUsuario,
     private _activo: boolean,
     private _emailVerificado: boolean,
+    private _tokenVersion: number,
     private _terminosAceptadosEn: Date | null,
     private _eliminacionSolicitadaEn: Date | null,
     private _totpSecret: string | null, // AEAD AES-256-GCM (mfa-crypto), formato "v1:..."
@@ -97,6 +100,7 @@ export class Usuario {
       props.rol || RolUsuario.USUARIO,
       props.activo ?? true,
       props.emailVerificado ?? false,
+      props.tokenVersion ?? 0,
       props.terminosAceptadosEn ?? null,
       props.eliminacionSolicitadaEn ?? null,
       props.totpSecret ?? null,
@@ -119,6 +123,7 @@ export class Usuario {
       props.rol ?? RolUsuario.USUARIO,
       props.activo ?? true,
       props.emailVerificado ?? false,
+      props.tokenVersion ?? 0,
       props.terminosAceptadosEn ?? null,
       props.eliminacionSolicitadaEn ?? null,
       props.totpSecret ?? null,
@@ -217,6 +222,20 @@ export class Usuario {
 
   get emailVerificado(): boolean {
     return this._emailVerificado;
+  }
+
+  get tokenVersion(): number {
+    return this._tokenVersion;
+  }
+
+  /**
+   * Invalida todas las sesiones del usuario incrementando la versión de
+   * sesiones. Los access/refresh token emitidos con la versión anterior
+   * dejan de validar (logout, cambio y reseteo de contraseña).
+   */
+  invalidarSesiones(): void {
+    this._tokenVersion += 1;
+    this._touch();
   }
 
   /** Fecha en la que el usuario aceptó los Términos de Servicio (null en cuentas anteriores al item 1) */
@@ -449,6 +468,7 @@ export class Usuario {
       rol: this._rol,
       activo: this._activo,
       emailVerificado: this._emailVerificado,
+      tokenVersion: this._tokenVersion,
       terminosAceptadosEn: this._terminosAceptadosEn,
       eliminacionSolicitadaEn: this._eliminacionSolicitadaEn,
       fechaCreacion: this._fechaCreacion,

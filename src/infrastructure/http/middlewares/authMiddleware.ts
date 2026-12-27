@@ -5,9 +5,11 @@
 
 import type { Request, Response, NextFunction } from 'express';
 import type { ITokenService } from '@application/ports/auth/ITokenService';
+import type { IUsuarioRepository } from '@application/ports/repositories/IUsuarioRepository';
 
 export interface AuthMiddlewareDependencies {
   tokenService: ITokenService;
+  usuarioRepository: IUsuarioRepository;
 }
 
 export function createAuthMiddleware(dependencies: AuthMiddlewareDependencies) {
@@ -51,14 +53,35 @@ export function createAuthMiddleware(dependencies: AuthMiddlewareDependencies) {
         return;
       }
 
-      // Añadir información del usuario a la request
+      // Cargar el usuario y comprobar cuenta activa + versión de sesiones.
+      // Cierra la ventana del access token tras logout/cambio de contraseña
+      // o desactivación de la cuenta (X-5929737a91).
       const payload = verifyResult.value;
+      const usuarioResult = await dependencies.usuarioRepository.findById(payload.userId);
+      const usuario = usuarioResult.isSuccess ? usuarioResult.value : null;
+      if (
+        !usuario ||
+        !usuario.activo ||
+        payload.tokenVersion !== usuario.tokenVersion
+      ) {
+        res.status(401).json({
+          success: false,
+          error: 'UNAUTHORIZED',
+          message: 'Token de acceso inválido o expirado',
+          timestamp: new Date().toISOString(),
+        });
+        return;
+      }
+
+      // Añadir información del usuario a la request
       (req as any).user = {
         id: payload.userId,
         userId: payload.userId,
         email: payload.email,
         rol: payload.role,
         role: payload.role,
+        activo: usuario.activo,
+        emailVerificado: usuario.emailVerificado,
         tokenIssuedAt: payload.iat,
         tokenExpiry: payload.exp,
       };
@@ -102,15 +125,25 @@ export function createOptionalAuthMiddleware(dependencies: AuthMiddlewareDepende
       const verifyResult = await dependencies.tokenService.verifyAccessToken(token);
       if (verifyResult.isSuccess) {
         const payload = verifyResult.value;
-        (req as any).user = {
-          id: payload.userId,
-          userId: payload.userId,
-          email: payload.email,
-          rol: payload.role,
-          role: payload.role,
-          tokenIssuedAt: payload.iat,
-          tokenExpiry: payload.exp,
-        };
+        const usuarioResult = await dependencies.usuarioRepository.findById(payload.userId);
+        const usuario = usuarioResult.isSuccess ? usuarioResult.value : null;
+        if (
+          usuario &&
+          usuario.activo &&
+          payload.tokenVersion === usuario.tokenVersion
+        ) {
+          (req as any).user = {
+            id: payload.userId,
+            userId: payload.userId,
+            email: payload.email,
+            rol: payload.role,
+            role: payload.role,
+            activo: usuario.activo,
+            emailVerificado: usuario.emailVerificado,
+            tokenIssuedAt: payload.iat,
+            tokenExpiry: payload.exp,
+          };
+        }
       }
 
       next();

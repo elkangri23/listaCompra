@@ -19,6 +19,7 @@ const PRISMA_USUARIO = {
   rol: 'USUARIO',
   activo: true,
   emailVerificado: true,
+  tokenVersion: 0,
   fechaCreacion: new Date('2025-01-01'),
   fechaActualizacion: new Date('2025-01-02')
 };
@@ -51,13 +52,30 @@ describe('PrismaUsuarioRepository', () => {
     );
   });
 
-  it('update actualiza con fechaActualizacion', async () => {
+  it('update actualiza con fechaActualizacion y tokenVersion', async () => {
     const usuario = UsuarioMapperFactory.create();
+    usuario.invalidarSesiones();
     const result = await repo.update(usuario);
 
     expect(result.isSuccess).toBe(true);
     expect(prisma.usuario.update).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { id: usuario.id }, data: expect.objectContaining({ fechaActualizacion: expect.any(Date) }) })
+      expect.objectContaining({
+        where: { id: usuario.id },
+        data: expect.objectContaining({ fechaActualizacion: expect.any(Date), tokenVersion: 1 })
+      })
+    );
+  });
+
+  it('save persiste tokenVersion inicial y actualizado', async () => {
+    const usuario = UsuarioMapperFactory.create();
+    usuario.invalidarSesiones();
+    const result = await repo.save(usuario);
+
+    expect(result.isSuccess).toBe(true);
+    expect(prisma.usuario.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ tokenVersion: 1 })
+      })
     );
   });
 
@@ -97,6 +115,7 @@ describe('PrismaUsuarioRepository', () => {
   it('findById devuelve la entidad o null', async () => {
     const found = await repo.findById('u1');
     expect(unwrap(found)?.id).toBe('u1');
+    expect(unwrap(found)?.tokenVersion).toBe(0);
 
     prisma.usuario.findUnique.mockResolvedValue(null);
     expect(unwrap(await repo.findById('nope'))).toBeNull();

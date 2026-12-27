@@ -483,7 +483,12 @@ export function createAuthRoutes(authController: AuthController, authMiddleware?
    *       500:
    *         $ref: '#/components/responses/InternalServerError'
    */
-  router.post('/logout', authController.logout);
+  // Requiere autenticación: sin authMiddleware no hay usuario que revocar.
+  if (authMiddleware) {
+    router.post('/logout', authMiddleware, authController.logout);
+  } else {
+    router.post('/logout', authController.logout);
+  }
 
   /**
    * @swagger

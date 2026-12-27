@@ -544,3 +544,89 @@ describe('AuthController (GDPR, item 15)', () => {
     });
   });
 });
+
+describe('AuthController (logout y refresh, Fase 1)', () => {
+  let authController: AuthController;
+  let logoutTokens: { execute: jest.Mock };
+  let refreshTokens: { execute: jest.Mock };
+  let req: Partial<Request>;
+  let res: Partial<Response>;
+  let next: jest.MockedFunction<NextFunction>;
+
+  beforeEach(() => {
+    logoutTokens = { execute: jest.fn() };
+    refreshTokens = { execute: jest.fn() };
+
+    authController = new AuthController({
+      registerUser: { execute: jest.fn() } as any,
+      authenticateUser: { execute: jest.fn() } as any,
+      logoutTokens: logoutTokens as any,
+      refreshTokens: refreshTokens as any,
+    });
+
+    req = {
+      body: {},
+      user: { id: 'user-1', userId: 'user-1', email: 'ana@example.com', rol: 'USUARIO' },
+    } as any;
+
+    res = {
+      status: jest.fn().mockReturnThis(),
+      json: jest.fn().mockReturnThis(),
+    };
+
+    next = jest.fn();
+  });
+
+  it('logout 200 llama a LogoutTokens con el usuario autenticado y mantiene la respuesta', async () => {
+    logoutTokens.execute.mockResolvedValue(success(undefined));
+
+    await authController.logout(req as Request, res as Response, next);
+
+    expect(logoutTokens.execute).toHaveBeenCalledWith('user-1');
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({
+      success: true,
+      message: 'Logout exitoso',
+      timestamp: expect.any(String),
+    });
+  });
+
+  it('logout devuelve 401 sin usuario autenticado y no llama al caso de uso', async () => {
+    (req as any).user = undefined;
+
+    await authController.logout(req as Request, res as Response, next);
+
+    expect(logoutTokens.execute).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  it('logout devuelve 401 si el caso de uso falla con UnauthorizedError', async () => {
+    logoutTokens.execute.mockResolvedValue(
+      failure(new UnauthorizedError('Sesión no válida'))
+    );
+
+    await authController.logout(req as Request, res as Response, next);
+
+    expect(res.status).toHaveBeenCalledWith(401);
+  });
+
+  it('refresh propaga el 401 del caso de uso (token revocado)', async () => {
+    req.body = { refreshToken: 'refresh-viejo' };
+    refreshTokens.execute.mockResolvedValue(
+      failure(new UnauthorizedError('Refresh token inválido o expirado'))
+    );
+
+    await authController.refresh(req as Request, res as Response, next);
+
+    expect(refreshTokens.execute).toHaveBeenCalledWith('refresh-viejo');
+    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: false,
+        error: 'UNAUTHORIZED',
+        message: 'Refresh token inválido o expirado',
+        timestamp: expect.any(String),
+      })
+    );
+  });
+});

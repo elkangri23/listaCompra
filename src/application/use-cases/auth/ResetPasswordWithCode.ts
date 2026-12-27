@@ -104,6 +104,10 @@ export class ResetPasswordWithCode {
     if (updatePasswordResult.isFailure) {
       return failure(new ValidationError(updatePasswordResult.error.message, 'nuevaPassword', ''));
     }
+
+    // Revoca todas las sesiones del usuario (access y refresh tokens previos)
+    usuario.invalidarSesiones();
+
     const updateResult = await this.usuarioRepository.update(usuario);
     if (updateResult.isFailure) {
       return failure(updateResult.error);

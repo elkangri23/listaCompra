@@ -8,7 +8,7 @@ process.env['JWT_SECRET'] = 'test-secret-for-unit-tests-0123456789abcdef01234567
 import { JWTTokenService } from '../../../../../src/infrastructure/external-services/auth/JWTTokenService';
 import * as jwt from 'jsonwebtoken';
 
-const payload = { userId: 'u1', email: 'a@b.com', role: 'USER' };
+const payload = { userId: 'u1', email: 'a@b.com', role: 'USER', tokenVersion: 0 };
 
 describe('JWTTokenService', () => {
   let service: JWTTokenService;
@@ -58,11 +58,12 @@ describe('JWTTokenService', () => {
     expect(r.value.refreshToken).toBeTruthy();
   });
 
-  it('verifyAccessToken válido devuelve payload con iat/exp', async () => {
-    const token = ((await service.generateAccessToken(payload)) as any).value as string;
+  it('verifyAccessToken válido devuelve payload con iat/exp y tokenVersion', async () => {
+    const token = ((await service.generateAccessToken({ ...payload, tokenVersion: 3 })) as any).value as string;
     const r = (await service.verifyAccessToken(token)) as any;
     expect(r.isSuccess).toBe(true);
     expect(r.value.userId).toBe('u1');
+    expect(r.value.tokenVersion).toBe(3);
     expect(r.value.iat).toBeDefined();
     expect(r.value.exp).toBeDefined();
   });
@@ -94,13 +95,60 @@ describe('JWTTokenService', () => {
   });
 
   it('verifyRefreshToken válido y rechaza access token', async () => {
-    const refresh = ((await service.generateRefreshToken(payload)) as any).value as string;
+    const refresh = ((await service.generateRefreshToken({ ...payload, tokenVersion: 2 })) as any).value as string;
     const r = (await service.verifyRefreshToken(refresh)) as any;
     expect(r.isSuccess).toBe(true);
+    expect(r.value.tokenVersion).toBe(2);
 
     const access = ((await service.generateAccessToken(payload)) as any).value as string;
     const r2 = (await service.verifyRefreshToken(access)) as any;
     expect(r2.error.message).toContain('no es de refresh');
+  });
+
+  it('generateTokenPair incluye tokenVersion en ambos tokens', async () => {
+    const r = (await service.generateTokenPair({ ...payload, tokenVersion: 7 })) as any;
+    expect(r.isSuccess).toBe(true);
+    const access = jwt.decode(r.value.accessToken) as any;
+    const refresh = jwt.decode(r.value.refreshToken) as any;
+    expect(access.tokenVersion).toBe(7);
+    expect(refresh.tokenVersion).toBe(7);
+  });
+
+  it('verifyAccessToken rechaza token sin claim tokenVersion (corte limpio)', async () => {
+    const sinVersion = jwt.sign(
+      { userId: 'u1', email: 'a@b.com', role: 'USER', type: 'access' },
+      process.env['JWT_SECRET']!,
+      { algorithm: 'HS256', issuer: 'lista-compra-api', audience: 'lista-compra-client' }
+    );
+    const r = (await service.verifyAccessToken(sinVersion)) as any;
+    expect(r.isFailure).toBe(true);
+    expect(r.error.message).toContain('malformado');
+  });
+
+  it('verifyRefreshToken rechaza token sin claim tokenVersion (corte limpio)', async () => {
+    const sinVersion = jwt.sign(
+      { userId: 'u1', email: 'a@b.com', role: 'USER', type: 'refresh' },
+      process.env['JWT_SECRET']!,
+      { algorithm: 'HS256', issuer: 'lista-compra-api', audience: 'lista-compra-client' }
+    );
+    const r = (await service.verifyRefreshToken(sinVersion)) as any;
+    expect(r.isFailure).toBe(true);
+    expect(r.error.message).toContain('malformado');
+  });
+
+  it('rechaza tokenVersion no entera (access y refresh)', async () => {
+    const access = jwt.sign(
+      { userId: 'u1', email: 'a@b.com', role: 'USER', type: 'access', tokenVersion: '1' },
+      process.env['JWT_SECRET']!,
+      { algorithm: 'HS256', issuer: 'lista-compra-api', audience: 'lista-compra-client' }
+    );
+    const refresh = jwt.sign(
+      { userId: 'u1', email: 'a@b.com', role: 'USER', type: 'refresh', tokenVersion: 1.5 },
+      process.env['JWT_SECRET']!,
+      { algorithm: 'HS256', issuer: 'lista-compra-api', audience: 'lista-compra-client' }
+    );
+    expect(((await service.verifyAccessToken(access)) as any).isFailure).toBe(true);
+    expect(((await service.verifyRefreshToken(refresh)) as any).isFailure).toBe(true);
   });
 
   it('verifyRefreshToken rechaza malformado, inválido y expirado', async () => {

@@ -10,6 +10,8 @@ export interface TokenPayload {
   userId: UUID;
   email: string;
   role: string;
+  /** Versión de sesiones del usuario (Fase 1). Obligatoria al firmar tokens nuevos */
+  tokenVersion?: number;
   iat?: number;
   exp?: number;
 }

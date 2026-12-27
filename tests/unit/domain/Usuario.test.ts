@@ -460,9 +460,17 @@ describe('Entidad Usuario', () => {
         rol: RolUsuario.USUARIO,
         activo: true,
         emailVerificado: false,
+        tokenVersion: 0,
       });
       expect(persistence['fechaCreacion']).toBeInstanceOf(Date);
       expect(persistence['fechaActualizacion']).toBeInstanceOf(Date);
+    });
+
+    it('debería persistir tokenVersion incrementado tras invalidarSesiones', () => {
+      usuario.invalidarSesiones();
+
+      expect(usuario.tokenVersion).toBe(1);
+      expect(usuario.toPersistence()['tokenVersion']).toBe(1);
     });
   });
 });

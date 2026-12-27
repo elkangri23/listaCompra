@@ -13,6 +13,7 @@ import { UpdateProfile } from '@application/use-cases/auth/UpdateProfile';
 import { ChangePassword } from '@application/use-cases/auth/ChangePassword';
 import { AuthenticateUser } from '@application/use-cases/auth/AuthenticateUser';
 import { RefreshTokens } from '@application/use-cases/auth/RefreshTokens';
+import { LogoutTokens } from '@application/use-cases/auth/LogoutTokens';
 import { RequestEmailVerificationCode } from '@application/use-cases/auth/RequestEmailVerificationCode';
 import { VerifyEmailCode } from '@application/use-cases/auth/VerifyEmailCode';
 import { RequestPasswordResetCode } from '@application/use-cases/auth/RequestPasswordResetCode';
@@ -221,6 +222,7 @@ export class Container {
   private _registerUser!: RegisterUser;
   private _authenticateUser!: AuthenticateUser;
   private _refreshTokens!: RefreshTokens;
+  private _logoutTokens!: LogoutTokens;
   private _updateProfile!: UpdateProfile;
   private _changePassword!: ChangePassword;
   private _requestAccountDeletion!: RequestAccountDeletion;
@@ -647,6 +649,8 @@ export class Container {
 
     // Renovación de sesión (POST /auth/refresh)
     this._refreshTokens = new RefreshTokens(this._tokenService, this._usuarioRepository);
+    // Cierre de sesión (POST /auth/logout)
+    this._logoutTokens = new LogoutTokens(this._usuarioRepository);
 
     // GDPR (item 15): exportar datos y solicitar eliminación de cuenta
     this._requestAccountDeletion = new RequestAccountDeletion(
@@ -941,6 +945,7 @@ export class Container {
       registerUser: this._registerUser,
       authenticateUser: this._authenticateUser,
       refreshTokens: this._refreshTokens,
+      logoutTokens: this._logoutTokens,
       updateProfile: this._updateProfile,
       changePassword: this._changePassword,
       requestAccountDeletion: this._requestAccountDeletion,
@@ -1086,7 +1091,8 @@ export class Container {
 
     // Inicializar middleware de autenticación
     this._authMiddleware = createAuthMiddleware({
-      tokenService: this._tokenService
+      tokenService: this._tokenService,
+      usuarioRepository: this._usuarioRepository,
     });
   }
 

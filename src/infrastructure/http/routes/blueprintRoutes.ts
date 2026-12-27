@@ -11,18 +11,21 @@ import type { IBlueprintRepository } from '../../../application/ports/repositori
 import type { IListaRepository } from '../../../application/ports/repositories/IListaRepository';
 import type { IProductoRepository } from '../../../application/ports/repositories/IProductoRepository';
 import type { ITokenService } from '../../../application/ports/auth/ITokenService';
+import type { IUsuarioRepository } from '../../../application/ports/repositories/IUsuarioRepository';
 
 interface BlueprintRouteDependencies {
   blueprintRepository: IBlueprintRepository;
   listaRepository: IListaRepository;
   productoRepository: IProductoRepository;
   tokenService: ITokenService;
+  usuarioRepository: IUsuarioRepository;
 }
 
 export function createBlueprintRoutes(dependencies: BlueprintRouteDependencies): Router {
   const router = Router();
   const authMiddleware = createAuthMiddleware({ 
-    tokenService: dependencies.tokenService 
+    tokenService: dependencies.tokenService,
+    usuarioRepository: dependencies.usuarioRepository,
   });
 
   // Crear casos de uso

@@ -41,6 +41,7 @@ describe('E2E: Password Reset Flow (item 9c)', () => {
       listaRepository: container.listaRepository,
       productoRepository: container.productoRepository,
       tokenService: container.tokenService,
+      usuarioRepository: container.usuarioRepository,
       storeController: container.storeController,
       occasionListController: container.occasionListController,
       cacheIntegrityController: container.cacheIntegrityController,

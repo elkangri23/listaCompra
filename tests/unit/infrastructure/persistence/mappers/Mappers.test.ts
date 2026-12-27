@@ -45,6 +45,7 @@ describe('UsuarioMapper', () => {
       rol: 'USUARIO',
       activo: true,
       emailVerificado: true,
+      tokenVersion: 2,
       fechaCreacion: new Date('2025-01-01'),
       fechaActualizacion: new Date('2025-02-01')
     } as any;
@@ -55,6 +56,24 @@ describe('UsuarioMapper', () => {
     expect(usuario.nombre).toBe('Carlos');
     expect(usuario.email.value).toBe('raw@test.local');
     expect(usuario.emailVerificado).toBe(true);
+    expect(usuario.tokenVersion).toBe(2);
+  });
+
+  it('toDomain aplica tokenVersion 0 si el registro no lo trae', () => {
+    const raw = {
+      id: 'u1',
+      email: 'raw@test.local',
+      password: 'hashedPassword456',
+      nombre: 'Carlos',
+      apellidos: 'García',
+      rol: 'USUARIO',
+      activo: true,
+      emailVerificado: true,
+      fechaCreacion: new Date('2025-01-01'),
+      fechaActualizacion: new Date('2025-02-01')
+    } as any;
+
+    expect(UsuarioMapper.toDomain(raw).tokenVersion).toBe(0);
   });
 
   it('toDomain lanza con email inválido en BD', () => {
@@ -74,6 +93,13 @@ describe('UsuarioMapper', () => {
     expect(raw.email).toBe('mapper@test.local');
     expect(raw.password).toBe('hashedPassword123');
     expect(raw.activo).toBe(true);
+    expect(raw.tokenVersion).toBe(0);
+  });
+
+  it('toPersistence incluye tokenVersion incrementado', () => {
+    const usuario = makeUsuario();
+    usuario.invalidarSesiones();
+    expect(UsuarioMapper.toPersistence(usuario).tokenVersion).toBe(1);
   });
 
   it('toDomainArray / toPersistenceArray mapean listas', () => {

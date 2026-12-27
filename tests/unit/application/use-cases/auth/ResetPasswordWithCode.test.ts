@@ -72,7 +72,10 @@ describe('ResetPasswordWithCode', () => {
     expect(result.value.mensaje).toContain('contraseña ha sido cambiada');
     expect(codigoRepository.markUsed).toHaveBeenCalledWith('code-id');
     expect(usuario.password).toBe('nuevo-hash-bcrypt-0123456789');
+    // Fase 1: restablecer la contraseña revoca todas las sesiones incrementando tokenVersion
+    expect(usuario.tokenVersion).toBe(1);
     expect(usuarioRepository.update).toHaveBeenCalledWith(usuario);
+    expect(usuarioRepository.update.mock.calls[0]?.[0].tokenVersion).toBe(1);
   });
 
   it('debería aceptar el código con espacios', async () => {

@@ -38,16 +38,30 @@ export class RefreshTokens {
 
     const payload = verified.value;
 
-    // Una cuenta desactivada (p. ej. eliminación solicitada, GDPR) no puede renovar sesión.
+    // Una cuenta desactivada (p. ej. eliminación solicitada, GDPR), sin email
+    // verificado o con una versión de sesiones distinta (logout, cambio o
+    // reseteo de contraseña) no puede renovar sesión.
     const usuarioResult = await this.usuarioRepository.findById(payload.userId);
-    if (usuarioResult.isFailure || !usuarioResult.value || !usuarioResult.value.activo) {
+    if (usuarioResult.isFailure) {
+      return failure(new UnauthorizedError('Refresh token inválido o expirado'));
+    }
+    const usuario = usuarioResult.value;
+    if (
+      !usuario ||
+      !usuario.activo ||
+      !usuario.emailVerificado ||
+      payload.tokenVersion !== usuario.tokenVersion
+    ) {
       return failure(new UnauthorizedError('Refresh token inválido o expirado'));
     }
 
+    // El par nuevo se construye desde el registro actual del usuario, nunca
+    // desde los claims del token viejo (F-04262427c9).
     const tokensResult = await this.tokenService.generateTokenPair({
-      userId: payload.userId,
-      email: payload.email,
-      role: payload.role,
+      userId: usuario.id,
+      email: usuario.email.value,
+      role: usuario.rol,
+      tokenVersion: usuario.tokenVersion,
     });
     if (tokensResult.isFailure) {
       return failure(tokensResult.error);

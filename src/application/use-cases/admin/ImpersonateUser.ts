@@ -227,7 +227,8 @@ export class ImpersonateUser {
       const tokenPayload: TokenPayload = {
         userId: targetUser.id,
         email: targetUser.email.toString(),
-        role: targetUser.rol
+        role: targetUser.rol,
+        tokenVersion: targetUser.tokenVersion
       };
 
       const tokenResult = await this.tokenService.generateAccessToken(tokenPayload);

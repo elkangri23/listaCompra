@@ -73,6 +73,9 @@ export class ChangePassword {
       return failure(new ValidationError(updateResult.error.message, 'newPassword', ''));
     }
 
+    // Revoca todas las sesiones del usuario (access y refresh tokens previos)
+    usuario.invalidarSesiones();
+
     const saveResult = await this.usuarioRepository.update(usuario);
     if (saveResult.isFailure) {
       return failure(new ValidationError('No se pudo guardar la nueva contraseña', 'newPassword', ''));

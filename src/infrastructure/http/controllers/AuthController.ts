@@ -7,6 +7,7 @@ import type { Request, Response, NextFunction } from 'express';
 import type { RegisterUser } from '@application/use-cases/auth/RegisterUser';
 import type { AuthenticateUser } from '@application/use-cases/auth/AuthenticateUser';
 import type { RefreshTokens } from '@application/use-cases/auth/RefreshTokens';
+import type { LogoutTokens } from '@application/use-cases/auth/LogoutTokens';
 import type { UpdateProfile } from '@application/use-cases/auth/UpdateProfile';
 import type { ChangePassword } from '@application/use-cases/auth/ChangePassword';
 import type { RequestAccountDeletion } from '@application/use-cases/gdpr/RequestAccountDeletion';
@@ -26,6 +27,7 @@ export interface AuthControllerDependencies {
   registerUser: RegisterUser;
   authenticateUser: AuthenticateUser;
   refreshTokens?: RefreshTokens;
+  logoutTokens?: LogoutTokens;
   updateProfile?: UpdateProfile;
   changePassword?: ChangePassword;
   requestAccountDeletion?: RequestAccountDeletion;
@@ -266,12 +268,37 @@ export class AuthController {
 
   /**
    * POST /auth/logout
-   * Invalida los tokens del usuario (blacklist)
+   * Invalida todas las sesiones del usuario autenticado incrementando la
+   * versión de sesiones (access y refresh tokens previos dejan de validar).
    */
-  logout = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+  logout = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      // TODO: Implementar invalidación de tokens (blacklist)
-      // Por ahora, respuesta exitosa temporal
+      const user = (req as any).user;
+      if (!user) {
+        res.status(401).json({
+          success: false,
+          error: 'UNAUTHORIZED',
+          message: 'Token de acceso requerido',
+          timestamp: new Date().toISOString(),
+        });
+        return;
+      }
+
+      if (!this.dependencies.logoutTokens) {
+        res.status(500).json({
+          success: false,
+          error: 'INTERNAL_ERROR',
+          message: 'Error interno del servidor',
+          timestamp: new Date().toISOString(),
+        });
+        return;
+      }
+
+      const result = await this.dependencies.logoutTokens.execute(user.userId);
+      if (result.isFailure) {
+        this.handleUseCaseError(result.error, res);
+        return;
+      }
 
       res.status(200).json({
         success: true,

@@ -59,6 +59,7 @@ export class JWTTokenService implements ITokenService {
           userId: payload.userId,
           email: payload.email,
           role: payload.role,
+          tokenVersion: payload.tokenVersion,
           type: 'access',
         },
         this.secret,
@@ -86,6 +87,7 @@ export class JWTTokenService implements ITokenService {
           userId: payload.userId,
           email: payload.email,
           role: payload.role,
+          tokenVersion: payload.tokenVersion,
           type: 'refresh',
         },
         this.secret,
@@ -134,8 +136,13 @@ export class JWTTokenService implements ITokenService {
         return failure(new Error('Token no es de acceso'));
       }
 
-      // Validar campos requeridos
-      if (!decoded['userId'] || !decoded['email'] || !decoded['role']) {
+      // Validar campos requeridos (corte limpio: sin tokenVersion es malformado)
+      if (
+        !decoded['userId'] ||
+        !decoded['email'] ||
+        !decoded['role'] ||
+        !Number.isInteger(decoded['tokenVersion'])
+      ) {
         return failure(new Error('Token de acceso malformado'));
       }
 
@@ -143,6 +150,7 @@ export class JWTTokenService implements ITokenService {
         userId: decoded['userId'],
         email: decoded['email'],
         role: decoded['role'],
+        tokenVersion: decoded['tokenVersion'],
         ...(decoded.iat !== undefined && { iat: decoded.iat }),
         ...(decoded.exp !== undefined && { exp: decoded.exp }),
       };
@@ -173,8 +181,13 @@ export class JWTTokenService implements ITokenService {
         return failure(new Error('Token no es de refresh'));
       }
 
-      // Validar campos requeridos
-      if (!decoded['userId'] || !decoded['email'] || !decoded['role']) {
+      // Validar campos requeridos (corte limpio: sin tokenVersion es malformado)
+      if (
+        !decoded['userId'] ||
+        !decoded['email'] ||
+        !decoded['role'] ||
+        !Number.isInteger(decoded['tokenVersion'])
+      ) {
         return failure(new Error('Token de refresh malformado'));
       }
 
@@ -182,6 +195,7 @@ export class JWTTokenService implements ITokenService {
         userId: decoded['userId'],
         email: decoded['email'],
         role: decoded['role'],
+        tokenVersion: decoded['tokenVersion'],
         ...(decoded.iat !== undefined && { iat: decoded.iat }),
         ...(decoded.exp !== undefined && { exp: decoded.exp }),
       };
