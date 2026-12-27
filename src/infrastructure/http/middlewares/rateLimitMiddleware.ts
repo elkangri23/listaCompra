@@ -31,11 +31,11 @@ export const authRateLimit = rateLimit({
   standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
   legacyHeaders: false, // Disable the `X-RateLimit-*` headers
   
-  // Función para generar key personalizada (IP + User-Agent para mayor seguridad)
+  // Función para generar key personalizada (solo IP, sin User-Agent para evitar evasión)
   keyGenerator: (req: Request): string => {
-    const userAgent = req.get('User-Agent') || 'unknown';
+    // trust proxy ya está configurado en server.ts, así que req.ip es la IP real
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
-    return `${ip}-${userAgent.substring(0, 50)}`;
+    return ip;
   },
 
   // Handler personalizado para rate limit exceeded
@@ -114,9 +114,9 @@ export const mfaRateLimit = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req: Request): string => {
-    const userAgent = req.get('User-Agent') || 'unknown';
+    // trust proxy ya está configurado en server.ts, así que req.ip es la IP real
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
-    return `${ip}-${userAgent.substring(0, 50)}`;
+    return ip;
   },
   handler: (req: Request, res: Response) => {
     console.warn(`⚠️ Rate limit MFA - IP: ${req.ip}, Endpoint: ${req.path}`);
@@ -146,9 +146,9 @@ export const sensitiveRateLimit = rateLimit({
   legacyHeaders: false,
 
   keyGenerator: (req: Request): string => {
-    const userAgent = req.get('User-Agent') || 'unknown';
+    // trust proxy ya está configurado en server.ts, así que req.ip es la IP real
     const ip = req.ip || req.connection.remoteAddress || 'unknown';
-    return `sensitive-${ip}-${userAgent.substring(0, 30)}`;
+    return `sensitive-${ip}`;
   },
 
   handler: (req: Request, res: Response) => {

@@ -79,6 +79,7 @@ export interface ServerDependencies {
 
 export async function createServer(dependencies: ServerDependencies): Promise<Application> {
   const app = express();
+  app.set('trust proxy', 1); // IMPORTANTE: usar req.ip real en lugar de IP del User-Agent
 
   // 🆔 Request ID para tracking
   app.use(requestIdMiddleware);

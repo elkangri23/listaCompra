@@ -113,6 +113,15 @@ export class MfaLogin {
     if (!usuario || !usuario.totpEnabled || !usuario.totpSecret) {
       return failure(new MfaChallengeExpiredError());
     }
+    // F-9d9f4cb73d: re-validate activo and emailVerificado antes de emitir tokens,
+    // igual que AuthenticateUser.ts:103,134 para cerrar la ventana después de
+    // desactivación o cambio de email que reseteó emailVerificado a false.
+    if (!usuario.activo) {
+      return failure(new MfaChallengeExpiredError());
+    }
+    if (!usuario.emailVerificado) {
+      return failure(new MfaChallengeExpiredError());
+    }
 
     // 3. Verificar código o backup
     if (dto.code) {

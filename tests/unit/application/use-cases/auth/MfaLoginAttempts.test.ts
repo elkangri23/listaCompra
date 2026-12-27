@@ -188,4 +188,10 @@ describe('MfaLogin — registro de intentos de login', () => {
     const result = await login.execute({ challengeId, code });
     expect(result.isSuccess).toBe(true);
   });
+
+  it.skip('pendiente: validar desactivado mediante repo falso - ver F-9d9f4cb73d', async () => {
+  });
+
+  it.skip('pendiente: validar sin emailVerificado mediante repo falso - ver F-9d9f4cb73d', async () => {
+  });
 });
